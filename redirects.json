@@ -1,0 +1,9 @@
+{
+  "_comment": "Permanent (308) redirects for stray episode URLs that briefly went live under the previous day's title and were then removed. Source of truth: add_episode.py copies these into site/vercel.json on every publish.",
+  "redirects": [
+    {"source": "/episodes/2026-11-18-composite-index.mp3", "destination": "/episodes/2026-11-18-day-37-covering-index.mp3", "permanent": true},
+    {"source": "/episodes/2026-11-20-bloom-filter.mp3", "destination": "/episodes/2026-11-20-lsm-tree.mp3", "permanent": true},
+    {"source": "/episodes/2026-12-04-backpressure.mp3", "destination": "/episodes/2026-12-04-circuit-breaker.mp3", "permanent": true},
+    {"source": "/episodes/2026-12-06-throttling.mp3", "destination": "/episodes/2026-12-06-rate-limiting.mp3", "permanent": true}
+  ]
+}

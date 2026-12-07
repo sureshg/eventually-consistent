@@ -64,8 +64,10 @@ if __name__=="__main__":
     a.add_argument("--day",type=int,required=True); a.add_argument("--script",required=True); a.add_argument("--summary")
     a=a.parse_args()
     text=Path(a.script).read_text(); fn=f"{a.date}-{slug(a.title)}.mp3"; out=SITE/"episodes"/fn
-    out.parent.mkdir(parents=True,exist_ok=True); dur=render(text,out)
     eps=json.loads(EPS.read_text()) if EPS.exists() else []
+    import episode_guard  # abort before rendering if title/day/script don't match the concept chosen for this date
+    episode_guard.check_episode(a.date,a.title,a.day,text,eps)
+    out.parent.mkdir(parents=True,exist_ok=True); dur=render(text,out)
     eps=[x for x in eps if x["file"]!=fn]
     pub=datetime.datetime.fromisoformat(a.date+"T08:30:00-04:00")
     eps.append(dict(date=a.date,day=a.day,title=f"Day {a.day}: {a.title}",file=fn,bytes=out.stat().st_size,duration=dur,
@@ -73,6 +75,5 @@ if __name__=="__main__":
         summary=a.summary or f"Eventually Consistent day {a.day}: {a.title}, explained in a few minutes."))
     EPS.write_text(json.dumps(eps,indent=1)); (SITE/"feed.xml").write_text(build_feed(eps))
     (SITE/"index.html").write_text(f'<!doctype html><meta charset=utf-8><title>Eventually Consistent</title><h1>Eventually Consistent</h1><p>A daily bite-sized explainer of one systems/backend concept.</p><p>Podcast feed: <a href="/feed.xml">{BASE}/feed.xml</a></p>')
-    (SITE/"vercel.json").write_text(json.dumps({"headers":[{"source":"/feed.xml","headers":[{"key":"Content-Type","value":"application/rss+xml; charset=utf-8"}]},
-        {"source":"/episodes/(.*)","headers":[{"key":"Content-Type","value":"audio/mpeg"}]}]}))
+    (SITE/"vercel.json").write_text(json.dumps(episode_guard.vercel_config()))  # keeps the stray-URL redirects
     print(json.dumps(eps[-1]))

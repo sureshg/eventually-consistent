@@ -14,7 +14,355 @@
   <itunes:category text="Technology"/>
   <itunes:explicit>false</itunes:explicit>
   <itunes:type>episodic</itunes:type>
-  <lastBuildDate>Sun, 08 Nov 2026 13:41:07 +0000</lastBuildDate>
+  <lastBuildDate>Mon, 07 Dec 2026 13:45:07 +0000</lastBuildDate>
+  <item>
+    <title>Day 56: CDC (Change Data Capture)</title>
+    <description>How change data capture turns a database&#x27;s transaction log into an event stream, and what it costs you.</description>
+    <itunes:summary>How change data capture turns a database&#x27;s transaction log into an event stream, and what it costs you.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-12-07-cdc-change-data-capture.mp3" length="1503090" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-12-07-cdc-change-data-capture</guid>
+    <pubDate>Mon, 07 Dec 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>188</itunes:duration>
+    <itunes:episode>56</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 55: Rate limiting</title>
+    <description>Rate limiting versus throttling: caps, token buckets, and where to keep the counters.</description>
+    <itunes:summary>Rate limiting versus throttling: caps, token buckets, and where to keep the counters.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-12-06-rate-limiting.mp3" length="1499537" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-12-06-rate-limiting</guid>
+    <pubDate>Sun, 06 Dec 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>187</itunes:duration>
+    <itunes:episode>55</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 54: Throttling</title>
+    <description>Throttling: token buckets, 429s, and keeping one noisy client from starving everyone else.</description>
+    <itunes:summary>Throttling: token buckets, 429s, and keeping one noisy client from starving everyone else.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-12-05-throttling.mp3" length="1534646" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-12-05-throttling</guid>
+    <pubDate>Sat, 05 Dec 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>192</itunes:duration>
+    <itunes:episode>54</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 53: Circuit breaker</title>
+    <description>Circuit breakers: failing fast to stop cascading failures, with fallbacks and tuning trade-offs.</description>
+    <itunes:summary>Circuit breakers: failing fast to stop cascading failures, with fallbacks and tuning trade-offs.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-12-04-circuit-breaker.mp3" length="1512285" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-12-04-circuit-breaker</guid>
+    <pubDate>Fri, 04 Dec 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>189</itunes:duration>
+    <itunes:episode>53</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 52: Backpressure</title>
+    <description>Backpressure: how slow consumers tell fast producers to ease off, and why bounded queues matter.</description>
+    <itunes:summary>Backpressure: how slow consumers tell fast producers to ease off, and why bounded queues matter.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-12-03-backpressure.mp3" length="1440814" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-12-03-backpressure</guid>
+    <pubDate>Thu, 03 Dec 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>180</itunes:duration>
+    <itunes:episode>52</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 51: Data skew</title>
+    <description>Data skew: why one hot partition makes a whole distributed job slow, and how salting, broadcast joins and hot key isolation fix it.</description>
+    <itunes:summary>Data skew: why one hot partition makes a whole distributed job slow, and how salting, broadcast joins and hot key isolation fix it.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-12-02-data-skew.mp3" length="1619909" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-12-02-data-skew</guid>
+    <pubDate>Wed, 02 Dec 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>202</itunes:duration>
+    <itunes:episode>51</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 50: Write skew</title>
+    <description>Write skew: two transactions, different rows, one broken invariant, and how to prevent it.</description>
+    <itunes:summary>Write skew: two transactions, different rows, one broken invariant, and how to prevent it.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-12-01-write-skew.mp3" length="1508941" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-12-01-write-skew</guid>
+    <pubDate>Tue, 01 Dec 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>189</itunes:duration>
+    <itunes:episode>50</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 49: Read skew</title>
+    <description>Read skew: how reading two related values at different moments gives an inconsistent picture, and how snapshot isolation fixes it.</description>
+    <itunes:summary>Read skew: how reading two related values at different moments gives an inconsistent picture, and how snapshot isolation fixes it.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-30-read-skew.mp3" length="1408840" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-30-read-skew</guid>
+    <pubDate>Mon, 30 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>176</itunes:duration>
+    <itunes:episode>49</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 48: Phantom read</title>
+    <description>Phantom reads: when a repeated range query returns new rows, and how gap locks, serializable isolation and constraints stop it.</description>
+    <itunes:summary>Phantom reads: when a repeated range query returns new rows, and how gap locks, serializable isolation and constraints stop it.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-29-phantom-read.mp3" length="1627224" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-29-phantom-read</guid>
+    <pubDate>Sun, 29 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>203</itunes:duration>
+    <itunes:episode>48</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 47: Dirty read</title>
+    <description>Dirty read: reading another transaction&#x27;s uncommitted changes, which isolation levels allow it, and when that&#x27;s a fair trade for speed.</description>
+    <itunes:summary>Dirty read: reading another transaction&#x27;s uncommitted changes, which isolation levels allow it, and when that&#x27;s a fair trade for speed.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-28-dirty-read.mp3" length="1473206" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-28-dirty-read</guid>
+    <pubDate>Sat, 28 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>184</itunes:duration>
+    <itunes:episode>47</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 46: Pessimistic locking</title>
+    <description>Pessimistic locking: lock first, ask questions later, and what it costs in throughput and deadlocks.</description>
+    <itunes:summary>Pessimistic locking: lock first, ask questions later, and what it costs in throughput and deadlocks.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-27-pessimistic-locking.mp3" length="1412393" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-27-pessimistic-locking</guid>
+    <pubDate>Fri, 27 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>177</itunes:duration>
+    <itunes:episode>46</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 45: Optimistic locking</title>
+    <description>Optimistic locking: detect conflicting writes with a version check instead of holding locks, and retry on failure.</description>
+    <itunes:summary>Optimistic locking: detect conflicting writes with a version check instead of holding locks, and retry on failure.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-26-optimistic-locking.mp3" length="1463593" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-26-optimistic-locking</guid>
+    <pubDate>Thu, 26 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>183</itunes:duration>
+    <itunes:episode>45</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 44: Lock escalation</title>
+    <description>Lock escalation: why databases swap many row locks for one table lock, and what it costs in concurrency.</description>
+    <itunes:summary>Lock escalation: why databases swap many row locks for one table lock, and what it costs in concurrency.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-25-lock-escalation.mp3" length="1585428" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-25-lock-escalation</guid>
+    <pubDate>Wed, 25 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>198</itunes:duration>
+    <itunes:episode>44</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 43: Deadlock</title>
+    <description>Deadlock: how circular waiting on locks freezes transactions, and how ordering and retries tame it.</description>
+    <itunes:summary>Deadlock: how circular waiting on locks freezes transactions, and how ordering and retries tame it.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-24-deadlock.mp3" length="1534646" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-24-deadlock</guid>
+    <pubDate>Tue, 24 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>192</itunes:duration>
+    <itunes:episode>43</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 42: Cost-based optimizer</title>
+    <description>How a cost-based optimizer uses statistics to pick the cheapest query plan, and why stale stats make queries slow.</description>
+    <itunes:summary>How a cost-based optimizer uses statistics to pick the cheapest query plan, and why stale stats make queries slow.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-23-cost-based-optimizer.mp3" length="1539243" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-23-cost-based-optimizer</guid>
+    <pubDate>Mon, 23 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>192</itunes:duration>
+    <itunes:episode>42</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 41: Query planner</title>
+    <description>How the query planner picks an execution plan from cost estimates, and why stale statistics lead it astray.</description>
+    <itunes:summary>How the query planner picks an execution plan from cost estimates, and why stale statistics lead it astray.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-22-query-planner.mp3" length="1341966" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-22-query-planner</guid>
+    <pubDate>Sun, 22 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>168</itunes:duration>
+    <itunes:episode>41</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 40: B-tree</title>
+    <description>B-trees: wide pages, shallow trees, and the trade-offs behind most database indexes</description>
+    <itunes:summary>B-trees: wide pages, shallow trees, and the trade-offs behind most database indexes</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-21-b-tree.mp3" length="1559932" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-21-b-tree</guid>
+    <pubDate>Sat, 21 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>195</itunes:duration>
+    <itunes:episode>40</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 39: LSM tree</title>
+    <description>How LSM trees turn random writes into sequential ones with memtables, SSTables and compaction, and the write, read and space amplification trade-offs.</description>
+    <itunes:summary>How LSM trees turn random writes into sequential ones with memtables, SSTables and compaction, and the write, read and space amplification trade-offs.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-20-lsm-tree.mp3" length="1530884" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-20-lsm-tree</guid>
+    <pubDate>Fri, 20 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>191</itunes:duration>
+    <itunes:episode>39</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 38: Bloom filter</title>
+    <description>Bloom filters: a tiny bit array that says definitely not here or maybe here, trading a little certainty for huge memory savings.</description>
+    <itunes:summary>Bloom filters: a tiny bit array that says definitely not here or maybe here, trading a little certainty for huge memory savings.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-19-bloom-filter.mp3" length="1418453" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-19-bloom-filter</guid>
+    <pubDate>Thu, 19 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>177</itunes:duration>
+    <itunes:episode>38</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 37: Covering index</title>
+    <description>Covering index: answering a query entirely from the index to skip table lookups, and the size and write-cost trade-offs.</description>
+    <itunes:summary>Covering index: answering a query entirely from the index to skip table lookups, and the size and write-cost trade-offs.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-18-day-37-covering-index.mp3" length="1567038" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-18-day-37-covering-index</guid>
+    <pubDate>Wed, 18 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>196</itunes:duration>
+    <itunes:episode>37</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 36: Composite index</title>
+    <description>Composite indexes: one index on several columns, why column order matters, and the write cost.</description>
+    <itunes:summary>Composite indexes: one index on several columns, why column order matters, and the write cost.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-17-composite-index.mp3" length="1367044" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-17-composite-index</guid>
+    <pubDate>Tue, 17 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>171</itunes:duration>
+    <itunes:episode>36</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 35: Secondary indexes</title>
+    <description>Secondary indexes: extra sorted views of your data that make queries fast but writes slower.</description>
+    <itunes:summary>Secondary indexes: extra sorted views of your data that make queries fast but writes slower.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-16-secondary-indexes.mp3" length="1521898" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-16-secondary-indexes</guid>
+    <pubDate>Mon, 16 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>190</itunes:duration>
+    <itunes:episode>35</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 34: Materialized views</title>
+    <description>Materialized views: precomputed query results that trade freshness for speed.</description>
+    <itunes:summary>Materialized views: precomputed query results that trade freshness for speed.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-15-materialized-views.mp3" length="1468817" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-15-materialized-views</guid>
+    <pubDate>Sun, 15 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>184</itunes:duration>
+    <itunes:episode>34</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 33: Caching</title>
+    <description>Caching: keeping fast copies of slow data, and the price of staleness.</description>
+    <itunes:summary>Caching: keeping fast copies of slow data, and the price of staleness.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-14-caching.mp3" length="1514584" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-14-caching</guid>
+    <pubDate>Sat, 14 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>189</itunes:duration>
+    <itunes:episode>33</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 32: Connection pooling</title>
+    <description>Why database connections are expensive and how pooling shares them, with sizing and exhaustion trade-offs.</description>
+    <itunes:summary>Why database connections are expensive and how pooling shares them, with sizing and exhaustion trade-offs.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-13-connection-pooling.mp3" length="1305813" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-13-connection-pooling</guid>
+    <pubDate>Fri, 13 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>163</itunes:duration>
+    <itunes:episode>32</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 31: Load balancing</title>
+    <description>Load balancing: how a load balancer spreads traffic, health checks, layer 4 vs 7, and the trade-offs.</description>
+    <itunes:summary>Load balancing: how a load balancer spreads traffic, health checks, layer 4 vs 7, and the trade-offs.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-12-load-balancing.mp3" length="1349281" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-12-load-balancing</guid>
+    <pubDate>Thu, 12 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>169</itunes:duration>
+    <itunes:episode>31</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 30: Vertical scaling</title>
+    <description>Vertical scaling: making one machine bigger, why it&#x27;s the simplest first move, and where it runs out.</description>
+    <itunes:summary>Vertical scaling: making one machine bigger, why it&#x27;s the simplest first move, and where it runs out.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-11-vertical-scaling.mp3" length="1420961" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-11-vertical-scaling</guid>
+    <pubDate>Wed, 11 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>178</itunes:duration>
+    <itunes:episode>30</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 29: Horizontal scaling</title>
+    <description>Horizontal scaling: adding more machines instead of a bigger one, why stateless tiers are easy and data is hard, and the coordination cost.</description>
+    <itunes:summary>Horizontal scaling: adding more machines instead of a bigger one, why stateless tiers are easy and data is hard, and the coordination cost.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-10-horizontal-scaling.mp3" length="1303932" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-10-horizontal-scaling</guid>
+    <pubDate>Tue, 10 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>163</itunes:duration>
+    <itunes:episode>29</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+    <title>Day 28: High availability (HA)</title>
+    <description>High availability: removing single points of failure with redundancy, health checks and automatic recovery, and what it costs.</description>
+    <itunes:summary>High availability: removing single points of failure with redundancy, health checks and automatic recovery, and what it costs.</itunes:summary>
+    <enclosure url="https://tech-bites-podcast.vercel.app/episodes/2026-11-09-high-availability-ha.mp3" length="1354296" type="audio/mpeg"/>
+    <guid isPermaLink="false">tech-bites-2026-11-09-high-availability-ha</guid>
+    <pubDate>Mon, 09 Nov 2026 08:30:00 -0400</pubDate>
+    <itunes:duration>169</itunes:duration>
+    <itunes:episode>28</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:episodeType>full</itunes:episodeType>
+  </item>
   <item>
     <title>Day 27: Failover</title>
     <description>Failover: detect a dead primary, fence it, promote a standby, and redirect clients, plus the speed-versus-safety trade-off</description>

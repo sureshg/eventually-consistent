@@ -1,0 +1,17 @@
+Hey, welcome to Eventually Consistent. This is day 50 of 77, and today we're talking about write skew.
+
+Let's start with a story. A hospital has a rule: at least one doctor must always be on call. Two doctors, Alice and Bob, are both on call tonight, and both feel sick. Each one opens the scheduling app at the same moment and checks how many doctors are on call. The app says two. Each thinks, great, someone else is covering, so I can go home. Each one marks themselves off call. Both transactions commit. Now nobody is on call, and the rule is broken, even though no single transaction did anything wrong on its own.
+
+That is write skew. Two transactions read an overlapping set of data, make a decision based on what they saw, and then write to different rows. Because they write to different rows, the database sees no conflict. But together, their writes invalidate the assumption each one relied on.
+
+Why does it exist? It comes from snapshot isolation, which is what many databases give you when you ask for repeatable read. Each transaction works from a consistent snapshot taken at its start, which is wonderful for avoiding blocking and for avoiding dirty reads and read skew. The database only detects write write conflicts, meaning two transactions changing the same row. Write skew slips right through that check, because the rows are different.
+
+Real examples are everywhere. Booking a meeting room, where two people check the room is free and then insert two different reservation rows. Claiming a unique username when the check is done in application code. Spending from two wallets where the combined balance must stay positive. Any rule that spans more than one row is at risk.
+
+So how do you fix it? You have a few options. First, use the serializable isolation level. Postgres implements serializable snapshot isolation, which tracks read and write dependencies and aborts one of the transactions when it spots a dangerous pattern. Your app must then retry the failed transaction. Second, lock what you read. With select for update, the doctors would lock the on call rows they inspected, so the second transaction waits and then sees the updated state. Third, materialize the conflict: create a row that both transactions must touch, such as a single row per shift, so the database sees a normal write conflict. Fourth, push the rule into the database as a constraint, where that is possible, like a unique index or an exclusion constraint.
+
+The main trade off is cost versus safety. Serializable isolation gives you correctness without thinking hard about every query, but you pay with more aborted transactions and the need for retry logic, and under heavy contention throughput can drop. Explicit locks are cheaper to reason about but easy to forget, and they can cause deadlocks. Staying at a weaker level is fastest, but you are accepting a class of bugs that only shows up under concurrency, which is the worst kind to debug.
+
+If an interviewer asks you about write skew, here is a crisp answer. Write skew happens under snapshot isolation when two transactions read the same data, then update different rows based on that read, breaking an invariant. Prevent it with serializable isolation, row locks on the read set, or by materializing the conflict.
+
+That's it for today. See you tomorrow, eventually.

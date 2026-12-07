@@ -1,0 +1,19 @@
+Hey, welcome to Eventually Consistent. This is day 45 of 77, and today we're talking about optimistic locking.
+
+Let's start with a question you might get in an interview. Two people open the same record, both edit it, and both hit save. Whose changes win? If the answer is the last one to save, you've just lost someone's work without anyone noticing. Optimistic locking is one of the cleanest ways to stop that.
+
+Here's the idea. Instead of locking the row while someone is editing, you let everybody read freely, and you assume conflicts are rare. You're being optimistic. But when it's time to write, you check that nobody else changed the row since you read it. If somebody did, your write is rejected, and you retry.
+
+The usual way to do this is a version number. Every row has a version column. You read the row and see version seven. When you save, you say: update this row, set the new values, and bump the version to eight, but only where the version is still seven. If another writer got there first, the version is now eight, your update matches zero rows, and your code knows there was a conflict. No lock was ever held. Some systems use a timestamp or a hash of the row instead, and web APIs often expose the same trick through an entity tag header, with a precondition check on write.
+
+Why does it exist? Because the alternative, pessimistic locking, holds a lock for the whole time someone is working. Think of a person who opens an edit form, then goes to lunch. A held lock would block everyone else for an hour. Locks also bring deadlocks and wasted waiting. Optimistic locking keeps the database free of long held locks, which helps throughput and scalability.
+
+A real example: object relational mappers like Hibernate and Entity Framework have built in version fields for exactly this. Another one is an online shopping inventory. Two customers try to buy the last item at the same moment. Both read a stock of one. The first update succeeds and bumps the version. The second finds the version has changed, fails, rereads, sees zero stock, and shows a sold out message. Nobody oversold.
+
+Now the trade-offs. It works great when conflicts are rare and reads dominate. But when many writers fight over the same hot row, like a global counter, most attempts fail and retry, and you burn work in a storm of retries. That's where pessimistic locking, or an atomic increment, wins. You also have to design the user experience for failure: do you retry automatically, merge the changes, or tell the user their edit conflicted? Silent retries are fine for a counter, but dangerous for a long document edit where a merge might be wrong.
+
+One more subtlety: the check and the write must happen atomically, in a single statement or transaction. If you check the version in one step and write in another, you've rebuilt the very race you were trying to avoid.
+
+So, to sum up. Optimistic locking trusts that conflicts are rare, detects them at write time with a version, and makes the loser retry. Cheap when you're right, costly when you're wrong.
+
+That's it for today. See you tomorrow, eventually.

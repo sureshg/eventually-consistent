@@ -1,0 +1,19 @@
+Hey, welcome to Eventually Consistent. This is day 49 of 77, and today we're talking about read skew.
+
+Yesterday we looked at phantom reads. Read skew is a close cousin, and it bites when you read two related things at two different moments inside one transaction.
+
+Here's the classic picture. You have two bank accounts, A and B, each holding five hundred dollars. Your transaction reads account A and sees five hundred. Meanwhile, another transaction moves two hundred dollars from A to B and commits. Then you read account B and see seven hundred. Your transaction now believes you have twelve hundred dollars in total, when the real number is a thousand. No single read was wrong. Each value was committed at some point. But together they never existed at the same instant. That's read skew: an inconsistent snapshot stitched together from different moments.
+
+Why does it exist? Because the simplest isolation level, read committed, only promises that you never see uncommitted data. It makes that promise per statement, not per transaction. Every new query gets a fresh look at whatever has been committed so far. That's cheap and keeps locks short, so databases like Postgres and Oracle default to it.
+
+A real example is a backup or analytics job. Imagine a long report that scans an orders table and then an invoices table. While it runs, new orders and invoices land. The report ends up with invoices for orders it never counted, and the totals don't reconcile. People lose hours chasing a bug that is really just timing.
+
+The fix is snapshot isolation, sometimes called repeatable read. The database uses multi version concurrency control, which means it keeps old versions of rows around. When your transaction starts, it gets a snapshot, and every read in that transaction sees the database as of that moment, regardless of later commits. Readers don't block writers, and writers don't block readers. In Postgres you just begin your transaction with isolation level repeatable read. The alternative is locking every row you read until you finish, which is correct but kills concurrency.
+
+Now the trade offs. Snapshots cost storage and cleanup, because old row versions pile up until a vacuum process removes them, and a very long transaction can hold back that cleanup and bloat your tables. Snapshot isolation also doesn't prevent everything. It still allows write skew, which is tomorrow's topic, so stay tuned. And in some databases, a transaction running at this level may fail with a serialization error, so your application needs retry logic.
+
+If this comes up in an interview, here's a tidy answer. Read skew is when a transaction sees two related pieces of data from different committed states. Read committed allows it, snapshot isolation prevents it by reading from one consistent snapshot, and the price is extra storage, vacuum pressure, and possible retries.
+
+So the takeaway: if you read more than one related thing, and the answer has to add up, do it inside a snapshot.
+
+That's it for today. See you tomorrow, eventually.

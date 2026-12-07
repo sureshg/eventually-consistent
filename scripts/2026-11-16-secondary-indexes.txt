@@ -1,0 +1,17 @@
+Hey, welcome to Eventually Consistent. This is day 35 of 77, and today we're talking about secondary indexes.
+
+Let's start with a small failure story. Imagine you run an online store, and your orders table has ten million rows. Each order has an id, a customer email, a status, and a created date. The database stores the rows organized by the primary key, the order id. So looking up order number forty two is fast. But now support asks, show me every order for this customer email. The database has no shortcut. It has to read all ten million rows and check each one. That's called a full table scan, and it turns a snappy page into a ten second wait.
+
+A secondary index fixes this. It's a separate data structure, usually a B tree, that stores the values of a column, like email, sorted, with pointers back to the matching rows. Think of the index at the back of a textbook. You don't read every page to find where photosynthesis is mentioned. You look it up alphabetically, and it tells you the page numbers. The word secondary just means it's an index on something other than the primary key.
+
+Why does it exist? Because you can only sort the actual data one way. The table is organized around the primary key, but your questions come from many angles. Find by email, find by status, find by date range. Each secondary index gives you a different sorted view of the same data, so each of those questions becomes a quick lookup instead of a scan. In Postgres, you'd write create index on orders, email. Suddenly that ten second query takes a millisecond or two. You can confirm it by running explain on the query and seeing an index scan instead of a sequential scan.
+
+A real example is DynamoDB, which has global and local secondary indexes. If your table is keyed by customer id but you also need to query by order status, you add a global secondary index keyed on status. Same idea, different flavor. And notice, global secondary indexes in DynamoDB are updated asynchronously, so they're eventually consistent. Fitting for this show.
+
+Now the trade offs, because indexes are not free. First, every write gets slower. When you insert, update, or delete a row, the database must also update every index on that table. Ten indexes means eleven writes for one logical change. This is related to write amplification. Second, indexes take storage, sometimes as much as the table itself. Third, the planner may ignore an index anyway. If your query matches half the table, scanning is actually cheaper than jumping around through pointers. Low cardinality columns, like a true or false flag, are poor candidates for the same reason.
+
+There's also a design trick worth knowing. Composite indexes cover multiple columns, and the order matters. An index on status then created date helps queries filtering by status, or by both, but not by date alone. And a covering index includes every column the query needs, so the database never even touches the table.
+
+So the rule of thumb is this. Index for the queries you actually run, check with explain, and drop indexes nobody uses. Reads get faster, writes pay the bill.
+
+That's it for today. See you tomorrow, eventually.

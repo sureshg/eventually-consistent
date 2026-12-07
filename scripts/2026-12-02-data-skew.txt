@@ -1,0 +1,17 @@
+Hey, welcome to Eventually Consistent. This is day 51 of 77, and today we're talking about data skew.
+
+Let's start with a failure story. A team builds a nightly job that counts events per customer across one hundred machines. It's supposed to finish in ten minutes. Instead, ninety-nine machines finish in two minutes, and one machine grinds for three hours. Nothing is broken. That's data skew.
+
+So what is it? Data skew is when work or data is spread unevenly across the partitions of a distributed system. You split the data into pieces so many machines can work in parallel, but the pieces are not the same size, or not the same difficulty. The whole job is only as fast as its slowest piece, so one fat partition ruins the parallelism you paid for.
+
+Why does it exist? Because real-world data is not uniform. Think of social media followers. A few accounts have tens of millions of followers, and most have a few hundred. Think of e-commerce, where one product goes viral on a sale day. Or a column with lots of null values, where every null hashes to the same place. If you partition by a key, and key popularity follows a power law, some keys are enormous. Hashing spreads different keys evenly, but it can't split a single key. All rows for one key land on one machine.
+
+Here's a real example. In Spark, you join a clicks table with a users table on user id. Suppose a bot generates forty percent of all clicks under one user id. Spark shuffles by key, so one executor receives forty percent of the data. It runs out of memory, or the stage hangs at ninety-nine percent complete. Anyone who has watched a progress bar stall at the last task has met skew. The same thing happens in databases with a hot shard, or in a key-value store with a hot partition, where one celebrity key gets throttled while the rest of the cluster sits idle.
+
+How do you fix it? There are a few common tricks. First, salting. You append a random number, say zero to nine, to the hot key, so one key becomes ten keys spread across ten machines. Then you aggregate again to merge the results. For joins, you replicate the small side across the salted keys. Second, a broadcast join. If one side is small, send it to every machine, and skip the shuffle entirely, so skew in the big table no longer matters. Third, isolate the hot keys. Detect the top few keys, handle them with a special path, and process everything else normally. Modern engines also offer adaptive query execution, which notices skewed partitions at runtime and splits them automatically.
+
+Now the trade-offs. Salting adds complexity, an extra aggregation step, and more data to shuffle for joins. Broadcasting only works when one side fits in memory. Detecting hot keys means extra passes or statistics that can go stale. And automatic skew handling can mask a data modeling problem you should have fixed upstream. There's also a cost question: sometimes the cheapest answer is to accept the slow tail, rather than engineer around it.
+
+If an interviewer asks you about this, here's a good short answer. Data skew is uneven distribution of data across partitions, which makes the slowest partition the bottleneck. I'd detect it by looking at task durations and partition sizes, then fix it with salting, broadcast joins, or isolating hot keys, depending on whether the skewed side is a join or an aggregation.
+
+That's it for today. See you tomorrow, eventually.

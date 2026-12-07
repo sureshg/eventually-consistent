@@ -1,0 +1,17 @@
+Hey, welcome to Eventually Consistent. This is day 41 of 77, and today we're talking about the query planner.
+
+Imagine you ask a database for every order from customers in Ohio who bought a laptop last month. You wrote one sentence in SQL, but there are dozens of ways to actually answer it. You could scan every order and filter. You could use an index on the customer's state, then look up orders. You could start from the products table instead. The query planner is the part of the database that picks one of those ways before any work begins.
+
+Why does it exist? Because SQL is declarative. You describe what you want, not how to fetch it. That freedom is powerful, because the database can change how it answers as your data grows, without you rewriting anything. But somebody has to make the choices, and that somebody is the planner.
+
+Here's roughly what it does. First it parses your query and turns it into a tree of logical steps: scan, filter, join, sort, aggregate. Then it considers alternatives. Which index, if any, should each table use? In what order should the tables be joined? Should a join use a nested loop, a hash table, or a merge of sorted inputs? For each candidate plan it estimates a cost, using statistics the database collected about your tables, like row counts and how common each value is. Finally it picks the cheapest and hands it to the executor.
+
+A real example. In Postgres, you can type explain in front of a query and see the chosen plan. Say you filter a ten million row table on a column with an index. If you ask for one customer, the planner uses the index. But if your filter matches half the table, it will happily ignore the index and scan the whole thing sequentially, because jumping around through an index for five million rows is slower than reading straight through. People often see that and think the database is broken. It's actually being smart.
+
+The main trade-off is that the planner works from estimates, and estimates can be wrong. If statistics are stale after a big data load, the planner may think a filter returns ten rows when it returns a million, and choose a nested loop join that runs for an hour. Also, planning itself costs time, so a database can't explore every possible plan. With many joins, the number of join orders explodes, so it uses heuristics and shortcuts. You trade perfect answers for plans that are good enough, quickly.
+
+So if you're asked about a slow query in an interview, here's a good move. Don't guess. Run explain analyze, compare the estimated rows to the actual rows, and look for big gaps. A big gap usually means bad statistics, and refreshing them is often the fix. After that, think about indexes, and only then consider rewriting the query.
+
+The one line to remember: you describe the destination, the planner picks the route, and it picks using a map that might be out of date.
+
+That's it for today. See you tomorrow, eventually.

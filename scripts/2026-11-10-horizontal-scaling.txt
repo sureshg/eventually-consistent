@@ -1,0 +1,19 @@
+Hey, welcome to Eventually Consistent. This is day 29 of 77, and today we're talking about horizontal scaling.
+
+Let's start with a story. A small shop launches a sale, and traffic jumps tenfold in ten minutes. The one server running the website climbs to full CPU, requests start timing out, and customers leave. The team has two options. They can move to a bigger machine, or they can add more machines. That second option is horizontal scaling.
+
+So what is it? Horizontal scaling means handling more load by running more copies of something, instead of making one copy more powerful. Ten small servers share the work that one giant server would otherwise do.
+
+Why does it exist? Because a single machine has a ceiling. There's only so much memory and so many cores you can buy, and the price climbs steeply near the top. Also, one big machine is one point of failure. If it dies, everything dies. Many small machines can lose a member and keep going.
+
+Here's a real example. A typical web application has a stateless web tier. Each request carries everything the server needs, or it looks up what it needs in a shared database or cache. Because no server remembers anything special about you, a load balancer can send your next request to any of them. When traffic grows, an autoscaler, like the ones in Kubernetes or Amazon's auto scaling groups, starts more copies. When traffic drops, it removes them and you stop paying for them.
+
+The hard part is state. Web servers are easy to multiply. Databases are not. If you copy a database, the copies need to agree with each other. Read replicas help with reads, since you can send read queries to many copies. For writes, you usually need sharding, which means splitting the data into pieces, for example by customer id, so each machine owns only a slice. Now a query touching two slices needs coordination, and a popular customer can turn one slice into a hot spot.
+
+That leads us to the trade-offs. Horizontal scaling brings complexity. You need load balancing, health checks, service discovery, and deployments that update many machines safely. Debugging gets harder because a request might touch five machines and a bug might only show up on one of them. Network calls between machines are slower and less reliable than memory access inside one box. And you can run into the limits we've already talked about, like consistency and partial failure.
+
+Vertical scaling, which is tomorrow's topic, is the simpler option. It needs no code changes, but it has that ceiling.
+
+If someone asks you in an interview, a good short answer is this. Horizontal scaling adds more machines to share load, gives you headroom and fault tolerance, works best when services are stateless, and costs you in coordination, especially for data.
+
+That's it for today. See you tomorrow, eventually.

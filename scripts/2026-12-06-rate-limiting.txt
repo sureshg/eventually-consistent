@@ -1,0 +1,19 @@
+Hey, welcome to Eventually Consistent. This is day 55 of 77, and today we're talking about rate limiting.
+
+Yesterday we covered throttling, so today let's do a head to head. Rate limiting versus throttling. They get used interchangeably, but they answer slightly different questions.
+
+Start with what rate limiting is. It's a hard cap on how many requests a client can make in a window of time. A hundred requests per minute, say. Go over, and the server says no, usually with an http status four twenty nine, too many requests. Throttling, by contrast, is about slowing things down. Instead of rejecting you, the system queues or delays your work so the flow stays smooth. Think of rate limiting as a bouncer who turns people away at the door, and throttling as a bouncer who lets people in one at a time.
+
+Why does rate limiting exist? Three reasons. First, protection. One buggy script or one bad actor shouldn't be able to knock over a service everyone else depends on. Second, fairness. Shared resources need quotas so a single noisy tenant doesn't starve the quiet ones. Third, cost. If every call costs you money, like a call to a paid model or a database, you want a ceiling.
+
+How is it built? There are a few classic algorithms. Fixed window counting is the simplest: count requests per minute, reset at the top of the minute. The catch is bursts at the boundary. A client can send a full quota at eleven fifty nine fifty nine and another full quota at midnight, doubling the real rate. Sliding window fixes that by looking at the last sixty seconds from right now. Token bucket gives each client a bucket that refills at a steady rate, and each request spends a token, which allows short bursts while holding the long term average. Leaky bucket does the opposite and smooths output to a constant rate.
+
+A real example. The GitHub api gives authenticated users five thousand requests per hour, and tells you in response headers how many you have left and when the window resets. Stripe and Twitter do something similar. Good clients read those headers and back off, ideally with exponential delay and a little random jitter so a thousand clients don't all retry at the same instant.
+
+Now the trade offs. Where do you keep the counters? In memory on one server is fast but wrong once you have ten servers, because each one only sees a slice of the traffic. A shared store like Redis gives you accurate global counts, but adds a network hop and a new thing that can fail. And when that store is down, do you fail open and let everyone through, risking overload, or fail closed and block everyone, risking an outage you caused yourself? There's no free answer. Many teams accept approximate local counts to keep latency low.
+
+Also, choose your key carefully. Limiting by IP punishes everyone behind one office network. Limiting by api key is fairer, but only if keys are hard to farm.
+
+If an interviewer asks you, say this: rate limiting caps request volume per client to protect shared systems, typically with a token bucket, enforced at a gateway with a shared counter, returning four twenty nine with a retry after header, trading some accuracy and latency for protection.
+
+That's it for today. See you tomorrow, eventually.

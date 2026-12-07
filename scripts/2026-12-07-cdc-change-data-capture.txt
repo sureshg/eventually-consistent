@@ -1,0 +1,17 @@
+Hey, welcome to Eventually Consistent. This is day 56 of 77, and today we're talking about C D C, change data capture.
+
+Let's start with a problem. You have a main database, and you also have a search index, a cache, an analytics warehouse, maybe a few other services that all need to know when data changes. How do you keep them in sync? One answer is to have your application write to all of them. That sounds simple, but it falls apart fast. If the write to the database succeeds and the write to the search index fails, now they disagree, and nobody notices for weeks.
+
+Change data capture, or C D C, is the fix. Instead of the application announcing every change, you watch the database itself. Every serious database already keeps a log of everything that happens, called the write ahead log in Postgres, or the binlog in My S Q L. That log exists so the database can recover from crashes and replicate to its own followers. C D C tools read that log and turn each insert, update, and delete into an event, usually published to something like Kafka. Downstream systems subscribe and apply those events in order.
+
+Why does this exist? Because the database is the one true source of what actually happened. If you read its log, you can't miss a change, and your application code doesn't need to know anyone is listening. It also avoids the old alternative of polling, where you repeatedly ask the table, what changed since last time? Polling is slow, adds load, and completely misses deletes unless you add soft delete columns.
+
+A real example is Debezium, an open source project that sits on top of Kafka Connect. Companies use it to stream changes from Postgres into Elasticsearch, so search results update within a second or two of an order being placed. Another well known case is migrating databases without downtime. You take a snapshot, start C D C to catch everything that changes during the copy, and then switch over once the new database has caught up.
+
+Now the trade-offs, because there are real ones. First, the events describe low level row changes, not business meaning. You see that a row in the orders table changed, not that a customer cancelled an order. Consumers end up coupled to your table schema, so renaming a column can break systems you forgot existed. Second, the log is a retention problem. If a consumer stalls, the database has to keep log files around, and in Postgres an abandoned replication slot can fill your disk and take the primary down. Third, you get at least once delivery, so consumers must handle duplicates. And fourth, it's eventually consistent by nature. The downstream copy is always slightly behind, which is fine for search, but dangerous if someone reads it expecting to see their own write.
+
+A common pattern to soften the schema coupling is the outbox pattern. The app writes a clean business event into an outbox table in the same transaction as the change, and C D C just ships that table. You get the reliability of the log with events you actually designed.
+
+If an interviewer asks you about this, the short answer is: C D C turns the database's own transaction log into a stream of events, so other systems stay in sync without dual writes, at the cost of schema coupling, operational care, and a little lag.
+
+That's it for today. See you tomorrow, eventually.

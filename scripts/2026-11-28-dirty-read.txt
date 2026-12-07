@@ -1,0 +1,19 @@
+Hey, welcome to Eventually Consistent. This is day 47 of 77, and today we're talking about dirty reads.
+
+Let's start with a small failure story. Imagine a banking app. You start a transfer of five hundred dollars from savings to checking. The first step subtracts the money from savings. Before the second step adds it to checking, another request comes in and reads your savings balance. It sees the lower number. Then your transfer hits an error and rolls back. The balance was never really lower, but that other request already saw it and acted on it. That is a dirty read.
+
+So what is it, exactly? A dirty read happens when one transaction reads data that another transaction has written but not yet committed. Because that uncommitted data might be rolled back, the reader may be working with values that never officially existed.
+
+Why does this even exist as a possibility? Because isolation costs something. To keep transactions from seeing each other's half-finished work, the database has to use locks, or keep multiple versions of rows. Both take effort and can slow things down. The SQL standard defines isolation levels as a menu. The weakest level is called read uncommitted, and it allows dirty reads. The next level, read committed, forbids them. Then you have repeatable read and serializable, which forbid even more anomalies.
+
+A real example. In SQL Server, you can run a query with the no lock hint, or set read uncommitted, and your query will happily read rows in the middle of someone else's update. Teams do this on purpose for dashboards, where a roughly right count is fine and blocking a busy table would be worse. Postgres, on the other hand, treats read uncommitted exactly like read committed. You simply cannot get a dirty read in Postgres. It uses multiversion concurrency control, so readers see the last committed version of each row and never block writers.
+
+Most databases default to read committed, including Postgres and Oracle, so in practice you rarely hit dirty reads by accident. MySQL's InnoDB defaults to repeatable read, which is stricter still.
+
+Now the main trade-off. Allowing dirty reads buys you speed and less blocking. Readers never wait for writers. The price is correctness. You can see data that disappears, you can double count rows that are moving, and you can even miss rows entirely. For money, inventory, or anything that drives a decision, that is dangerous. For rough analytics, monitoring, or a progress counter, it can be a sensible shortcut.
+
+If an interviewer asks you about this, here is a clean answer. A dirty read is reading uncommitted changes from another transaction. It is allowed only at the read uncommitted isolation level. Read committed prevents it, usually by returning the last committed version of the row. Then mention that it is different from a non repeatable read, where a committed change shows up between two of your reads, and from a phantom read, where new rows appear. Tomorrow's topic is the phantom read, so that's a good teaser.
+
+The takeaway: dirty reads are the cheapest, loosest form of reading, and you should choose them deliberately, never by accident.
+
+That's it for today. See you tomorrow, eventually.

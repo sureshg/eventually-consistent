@@ -1,0 +1,17 @@
+Hey, welcome to Eventually Consistent. This is day 36 of 77, and today we're talking about composite indexes.
+
+Let's start with a small head-to-head. Imagine a table of orders with millions of rows, and you constantly run a query like: give me all orders for customer forty-two, placed in the last week. You have two options. Option one, a separate index on customer, and another separate index on order date. Option two, a single composite index on customer and then order date, together, in that order.
+
+So what is a composite index? It's one index built on multiple columns. The entries are sorted by the first column, and within each value of the first column, sorted by the second, and so on. Think of a phone book sorted by last name, then first name. Finding every Smith is easy. Finding Smith, Jordan is even easier, because the Jordans sit right together inside the Smiths.
+
+Why does it exist? With two separate indexes, the database usually picks one, say customer, finds ten thousand matching rows, and then filters by date row by row. Or it tries to combine both indexes, which costs extra work. A composite index lets the database jump straight to customer forty-two, then walk a tight range of dates, reading only the rows it actually needs. If the index also contains every column the query selects, the database may never touch the table at all. That's called a covering index.
+
+Here's a real example in Postgres. You'd write: create index on orders, open parenthesis, customer id, comma, created at, close parenthesis. Now the query filtering on customer and a date range uses a single index range scan, and sorting by created at comes free, because the entries are already in order.
+
+Now the part interviewers love: column order matters. This is the leftmost prefix rule. An index on customer then date helps queries that filter on customer, or on customer and date. It does not help much for a query on date alone, because dates are scattered across every customer, like looking up everyone named Jordan in a phone book sorted by last name. A good rule of thumb: put equality columns first, then the range column, and consider selectivity.
+
+The trade-offs are real. Every index adds storage and slows writes, since each insert, update, or delete must maintain it. Composite indexes are wider, so they cost more than single column ones. And they're narrow in purpose: one index tuned for one query shape. If you pile up a composite index for every query, you get write amplification and a bloated schema. So look at your actual query patterns, check the plan with explain, and drop redundant indexes. An index on customer alone is usually redundant once you have customer and date.
+
+To sum up: a composite index sorts by several columns at once, it makes multi-column filters and sorted lookups fast, order of the columns decides everything, and you pay for it on every write.
+
+That's it for today. See you tomorrow, eventually.

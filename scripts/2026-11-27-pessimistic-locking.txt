@@ -1,0 +1,17 @@
+Hey, welcome to Eventually Consistent. This is day 46 of 77, and today we're talking about pessimistic locking.
+
+Yesterday we covered optimistic locking, where you assume nobody will collide and check at the end. Today is the opposite attitude. Pessimistic locking says, I expect trouble, so I am going to grab the lock first and make everybody else wait.
+
+Here is the idea. Before you read a row you plan to change, you ask the database to lock it. In SQL that is usually select, then for update. The database hands you an exclusive lock on those rows. Anyone else who wants to write them, or also lock them, has to stand in line until you commit or roll back. When you finish, the lock releases and the next person goes.
+
+Why does it exist? Because of the lost update problem. Two requests read a balance of one hundred dollars. Both subtract thirty. Both write seventy. You just lost thirty dollars. Locking the row on read makes the second request wait, so it reads seventy and writes forty. Correct.
+
+A real example is a ticketing system. Thousands of people click on the same last seat at the same moment. With pessimistic locking, the first transaction locks that seat row, marks it sold, and commits. Everyone else waits a few milliseconds, then sees it is gone and gets a clean sorry message. No double selling. Banks, inventory systems, and job queues use this a lot. Postgres even has select for update skip locked, which lets many workers pull different jobs off a table without blocking each other. That is a neat trick worth remembering for interviews.
+
+Now the trade-offs, because there are real ones. First, throughput. Locks serialize work, so a hot row becomes a bottleneck. If one popular product row is locked for every checkout, your whole store queues up behind it. Second, lock duration. If you hold a lock while calling a slow payment API or waiting on a human, you can stall everything. The rule is, keep the transaction short, and never hold locks across network calls you do not control. Third, deadlocks. Transaction A locks row one then wants row two, while B locks row two then wants row one. Nobody moves. The usual fixes are to always lock rows in a consistent order, and to set a lock timeout so someone gives up and retries.
+
+So when do you choose it? Pick pessimistic locking when conflicts are frequent, or when a failed write is expensive, like moving money. Pick optimistic locking when conflicts are rare and reads dominate, because you avoid waiting entirely and just retry the occasional loser.
+
+A good interview answer goes like this. Pessimistic locking prevents conflicts by blocking, optimistic locking detects conflicts and retries. Blocking costs you concurrency but gives you certainty. Retrying costs you wasted work but keeps things fast when collisions are rare. Then mention short transactions, consistent lock ordering, and timeouts, and you sound like someone who has actually been paged at three in the morning.
+
+That's it for today. See you tomorrow, eventually.

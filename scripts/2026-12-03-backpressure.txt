@@ -1,0 +1,17 @@
+Hey, welcome to Eventually Consistent. This is day 52 of 77, and today we're talking about backpressure.
+
+Picture a kitchen. The prep cook chops onions at lightning speed, but the grill cook can only handle one order every minute. If nobody says anything, the onions pile up on the counter, then on the floor, and eventually the whole kitchen grinds to a halt. Backpressure is the grill cook yelling, slow down. It's the mechanism by which a slow consumer signals a fast producer to ease off.
+
+So what is it, technically? In any pipeline where one stage feeds another, say a web server writing to a queue, or a service streaming data to a database, the stages rarely run at the same speed. Backpressure is any feedback that lets the downstream stage limit how fast the upstream stage sends work.
+
+Why does it exist? Because the alternative is unbounded buffering. Without feedback, a producer keeps pushing, memory fills up, latency climbs because everything waits in line, and finally the process crashes with an out of memory error. Worse, the crash loses everything in the buffer, and the restart often makes the pile bigger.
+
+Here's a real example. TCP, the protocol under most of the internet, has it built in. The receiver advertises a window, which is how many bytes it's willing to accept. When the receiver's buffer fills, the window shrinks to zero, and the sender simply stops. Another example is reactive streams in Java and Node streams, where a consumer explicitly requests how many items it wants. Kafka consumers pull at their own pace, which is natural backpressure. And in a message queue setup, a bounded queue that blocks or rejects when full is the simplest form.
+
+There are really three things you can do when the consumer is overwhelmed. One, slow the producer down, by blocking or by signalling. Two, buffer, but only within a fixed limit. Three, drop work, using load shedding, such as returning a 503 error or sampling out low priority events. A healthy system usually combines them: a small buffer, then pushback, then shedding as a last resort.
+
+Now the trade-offs. Pushing back means the slowness propagates upstream. A slow database can make an API slow, which makes the browser spin. That's honest, but users feel it. Buffering hides the problem briefly and smooths out spikes, but a big buffer just adds latency and delays the crash. Dropping data protects the system but loses work, so it only suits data you can afford to lose, or retry. And there's a subtle danger: if clients retry aggressively when they get rejected, they create a retry storm that makes overload worse. So you pair backpressure with exponential backoff and jitter.
+
+If an interviewer asks, what happens when your consumer can't keep up? A strong answer is: I'd bound the queue, propagate backpressure to the producer, shed low priority load when needed, monitor queue depth and latency, and scale the consumers if the load is sustained. The key phrase is bounded queues. Unbounded queues are just outages that haven't happened yet.
+
+That's it for today. See you tomorrow, eventually.

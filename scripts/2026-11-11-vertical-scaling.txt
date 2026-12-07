@@ -1,0 +1,19 @@
+Hey, welcome to Eventually Consistent. This is day 30 of 77, and today we're talking about vertical scaling.
+
+Yesterday we covered horizontal scaling, adding more machines. Today is the other half of that pair, and honestly the one most teams should try first. Vertical scaling means making a single machine bigger. More CPU cores, more memory, faster disks, a fatter network connection. Same server, just beefier.
+
+Why does it exist? Because it's the laziest, most reliable way to buy performance. Your database is slow, you click resize, and pick an instance with four times the memory. Your application doesn't change at all. No new code, no sharding, no distributed coordination, no questions about which node holds which data. Everything still lives in one place, so transactions stay simple and joins stay fast.
+
+Here's a real example. Say you run Postgres on a managed service like Amazon RDS. Traffic doubles, queries start slowing, and the cache hit ratio drops because your working set no longer fits in memory. You move from a database with sixteen gigabytes of memory to one with sixty four. Suddenly the hot data fits in memory, disk reads fall off a cliff, and latency drops. One change, maybe ten minutes of work, and the problem is gone for months.
+
+Now the trade-offs, because there are real ones. First, there's a ceiling. The biggest machine your provider sells is the biggest machine you can have. You can't buy a bigger one, and when you hit it, you're forced into a painful redesign under pressure. Second, the cost curve is not friendly. Doubling the capacity often more than doubles the price, especially at the top end where the exotic hardware lives.
+
+Third, resizing can mean downtime. Many systems need a restart to move to a bigger instance. Managed databases with a standby can shrink that to a short failover, but it's still a blip you have to plan for. Fourth, and the big one, a single machine is a single point of failure. A bigger server doesn't make you more available. If it dies, everything dies, no matter how impressive its specs were.
+
+There's also a subtle issue. Software doesn't always use what you give it. A program that's single threaded won't get faster with sixty four cores. A lock that every request fights over becomes the bottleneck regardless of hardware. So before you scale up, measure. Find out whether you're limited by CPU, memory, disk, or contention, and buy the thing that's actually scarce.
+
+The practical rule of thumb: scale vertically first, because it's cheap in engineering time, and keep it going until cost or limits push you out. Meanwhile, keep your application stateless where you can, so the move to horizontal scaling later is easier. Think of vertical scaling as buying time, and horizontal scaling as buying room.
+
+If an interviewer asks you which to choose, the honest answer is it depends on where the bottleneck is, how much downtime you can tolerate, and how close you are to the biggest box available. Start simple, and add complexity only when the numbers force you to.
+
+That's it for today. See you tomorrow, eventually.

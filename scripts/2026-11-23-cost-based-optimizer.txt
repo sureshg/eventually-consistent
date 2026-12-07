@@ -1,0 +1,21 @@
+Hey, welcome to Eventually Consistent. This is day 42 of 77, and today we're talking about the cost-based optimizer.
+
+Yesterday we covered the query planner. Today we zoom in on how it actually chooses between plans. A cost-based optimizer is the part of a database that looks at several valid ways to run your query and picks the one it estimates will be cheapest.
+
+Let's do this as an interview question. Imagine someone asks: why did my query get slow overnight, when nobody changed the code? A strong answer starts with the optimizer.
+
+Why does it exist? Because sql is declarative. You say what you want, not how to get it. A join of three tables can be executed in many orders, with different join algorithms, and with or without indexes. The number of possible plans explodes quickly as you add tables. Early databases used simple rules, like always use an index if one exists. That works until it doesn't. A rule based optimizer would happily use an index to fetch half the table, one random read at a time, when a straight scan would have been far faster.
+
+So the cost-based approach assigns a number to each candidate plan. That number blends estimated disk reads, cpu work, and memory use. To make estimates, the database keeps statistics: how many rows are in each table, how many distinct values are in each column, histograms of how values are spread, and which values are most common. Then it searches the plan space, often with dynamic programming, and prunes aggressively so planning itself stays fast.
+
+A real example. Say you query orders for customer id 42, joined to order items. If customer 42 has five orders, the optimizer picks an index lookup and a nested loop join. If instead you filter on a status that matches sixty percent of rows, it correctly ignores the index and scans, then uses a hash join. Same query shape, completely different plans, because the statistics differ.
+
+Now back to the overnight slowdown. Maybe a big batch load changed the data distribution, but the statistics were stale. The optimizer still believed a table had a thousand rows when it had ten million, so it chose a nested loop join that now runs ten million times. The fix is often as simple as running analyze to refresh statistics, and then comparing the estimated row counts to actual row counts in explain analyze. A big gap between the two is your smoking gun.
+
+The main trade-off is that the optimizer is only as good as its estimates. It assumes columns are independent, so correlated columns, like city and zip code, get badly underestimated. Errors also compound across joins. And planning has its own cost, so for tiny queries run thousands of times a second, you may prefer prepared statements to avoid replanning, though that can lock in a plan that suits one parameter value and hurts another.
+
+So the interview rule of thumb: when a plan looks wrong, don't blame the optimizer's logic first. Check the statistics, check estimated versus actual rows, and only then reach for hints or rewriting the query. Hints can fix today's problem and quietly break next year's.
+
+To recap: a cost-based optimizer estimates the price of many plans using statistics and picks the cheapest. It's powerful, but it's a bet on its numbers being right.
+
+That's it for today. See you tomorrow, eventually.

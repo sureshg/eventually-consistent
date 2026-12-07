@@ -1,0 +1,19 @@
+Hey, welcome to Eventually Consistent. This is day 28 of 77, and today we're talking about high availability.
+
+Let's do this one as an interview question. Imagine someone asks you: how would you make a service highly available? Most people say, just run two of them. And that's the start, but it's not the answer.
+
+So first, what is it? High availability means designing a system so it keeps working even when parts of it break. We usually measure it in nines. Ninety nine point nine percent uptime sounds great, but it still allows almost nine hours of downtime a year. Ninety nine point nine nine nine percent, five nines, allows about five minutes. Each extra nine is roughly ten times harder and more expensive.
+
+Why does it exist? Because hardware fails, networks drop packets, deploys go wrong, and whole data centers lose power. If you have one of anything, that thing is a single point of failure. Over a long enough time, it will fail, and always at a bad moment.
+
+The core recipe has three parts. First, redundancy: run multiple copies of every important piece, ideally in different failure domains, meaning different machines, racks, or availability zones. Second, health checking: something has to notice when a copy is broken, usually a load balancer pinging an endpoint every few seconds. Third, automatic recovery: traffic shifts away from the bad copy, and a replacement gets started, without a human waking up at three in the morning.
+
+A real example. Amazon's managed relational database offers a Multi A Z mode. It keeps a standby copy of your database in a second availability zone, replicates writes to it, and if the primary dies, it flips a DNS name to the standby, usually within a minute or two. Your app reconnects and carries on. Stateless web servers are easier: put six of them behind a load balancer across three zones, and losing one zone costs you a third of your capacity, not your whole service.
+
+Now the part interviewers really want: the trade-offs. Redundancy costs money, since you're paying for capacity that mostly sits idle. It adds complexity, because now you have to keep copies in sync, and that brings in split brain and replication lag. And here's the sneaky one: redundancy doesn't help if the copies fail together. If both servers run the same buggy release, or share one database, or depend on one configuration service, you've just built two single points of failure holding hands.
+
+So a strong answer sounds like this: I'd remove single points of failure at every layer, spread copies across zones, add health checks and automatic failover, and then test it by killing things on purpose. That last bit matters. A failover path you've never exercised is a hope, not a feature.
+
+And finally, ask what the business actually needs. Five nines for an internal dashboard is wasted money. Match the nines to the cost of downtime.
+
+That's it for today. See you tomorrow, eventually.

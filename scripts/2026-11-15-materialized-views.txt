@@ -1,0 +1,21 @@
+Hey, welcome to Eventually Consistent. This is day 34 of 77, and today we're talking about materialized views.
+
+Let's start with a question you might get in an interview. Your dashboard query joins five tables, groups millions of rows, and takes eight seconds. It runs every time someone opens the page. What do you do?
+
+One answer is a materialized view. A regular view is just a saved query. Every time you read from it, the database runs the whole query again. A materialized view is different. The database runs the query once, stores the result on disk like a real table, and serves reads from that stored copy. Reading it is fast, because the hard work already happened.
+
+Why does this exist? Because some questions are expensive to answer and cheap to reuse. Think of a daily sales report. Thousands of people might look at it, but the underlying numbers only need to change once an hour. Recomputing it for every viewer is wasteful. So we pay the cost once and share the answer.
+
+Here's a real example. Imagine an online store with an orders table holding two hundred million rows. The business wants revenue by product category, by day. Computing that live means scanning huge amounts of data. In Postgres, you would create a materialized view that groups orders by category and day, and sums the revenue. Now the dashboard reads a few thousand pre-summed rows and answers in milliseconds instead of seconds. You can even add indexes to the materialized view, which you cannot do on a plain view.
+
+Now the catch, and it's the main trade-off: freshness. The stored copy goes stale the moment the underlying data changes. Someone places an order, and your view does not know about it until you refresh. In Postgres, you run a command called refresh materialized view. That recomputes everything from scratch, and by default it locks the view while it works, so readers wait. There's a concurrent option that avoids blocking readers, but it needs a unique index and takes longer.
+
+So you have choices. Refresh on a schedule, say every five minutes with a cron job. Refresh after a batch load finishes. Or, in some databases, use incremental refresh, where only the changed rows are updated. Postgres does not do that natively, but systems like Oracle, and some newer streaming databases, can.
+
+There are other costs too. The view uses extra storage, since you are keeping a second copy of derived data. Refreshes consume compute and can compete with your normal workload. And you now have another moving part to monitor. If the refresh job silently fails, your dashboard quietly shows old numbers, and nobody notices until a customer complains.
+
+So when should you reach for one? When the query is expensive, the reads are frequent, and users can tolerate slightly old data. When should you avoid it? When you need real-time accuracy, like an account balance, or when the data changes so fast that you would be refreshing constantly.
+
+A good rule of thumb: a materialized view is a cache that lives inside your database. It trades freshness for speed, and like any cache, the hard part is deciding when to throw the old answer away.
+
+That's it for today. See you tomorrow, eventually.

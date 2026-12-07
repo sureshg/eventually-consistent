@@ -1,0 +1,17 @@
+Hey, welcome to Eventually Consistent. This is day 43 of 77, and today we're talking about deadlock.
+
+Let's start with a small story. Two people are walking through a narrow hallway from opposite ends. Each steps aside to let the other pass, but they both step the same way, then the other way, and neither gets through. In software, a deadlock is the same thing, only nobody ever gives up, so it lasts forever.
+
+Here's the formal version. A deadlock happens when two or more transactions or threads each hold a resource the other one needs, and each is waiting for the other to let go. Nothing can move forward. Computer scientists say four conditions must all be true. Resources can only be held by one party at a time. A party holds one resource while waiting for another. Resources can't be forcibly taken away. And there's a circular chain of waiting. Break any one of those four and deadlock becomes impossible.
+
+Why does this exist at all? Because locks exist. We use locks so that two transactions don't corrupt the same row of data. Locks give us correctness, but the price is that waiting becomes possible, and where waiting is possible, circular waiting is possible.
+
+Here's a real example from a database. Transaction A updates the row for account one, then wants to update account two. Meanwhile transaction B has already updated account two and now wants account one. A holds one and wants two. B holds two and wants one. Stuck. Databases like Postgres and MySQL run a deadlock detector. It builds a graph of who is waiting on whom, and when it finds a cycle, it picks a victim, rolls that transaction back, and returns an error. The other transaction then continues. So your application sees an error saying deadlock detected, and the right response is almost always to retry the transaction.
+
+How do you prevent them? The classic trick is lock ordering. If every piece of code always grabs account locks in the same order, say lowest account number first, then a circular wait can't form. Another approach is keeping transactions short, so locks are held for as little time as possible. You can also take all the locks you need up front, or use timeouts so that a waiter eventually gives up. And in application code, avoid calling out to slow things, like a network request, while holding a lock.
+
+Now the main trade-off. Prevention strategies like strict ordering are cheap at runtime but hard to enforce across a big codebase, because one developer forgetting the rule reintroduces the bug. Detection and retry is flexible and simple for developers, but it wastes work, since the victim's progress is thrown away, and under heavy contention you can get lots of retries, which makes things worse. Timeouts are the bluntest tool. Set them too short and you abort healthy transactions, too long and users stare at a frozen screen.
+
+If you get asked about this in an interview, a great answer is to name the four conditions, give the two accounts example, explain lock ordering as the fix, and mention that the database detects cycles and you should retry. Bonus points for noting that deadlocks are not the same as slow queries. A slow query eventually finishes. A deadlock never will without someone stepping in.
+
+That's it for today. See you tomorrow, eventually.

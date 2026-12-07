@@ -1,0 +1,17 @@
+Hey, welcome to Eventually Consistent. This is day 32 of 77, and today we're talking about connection pooling.
+
+Let's start with a small failure story. A team launches a new feature, traffic doubles, and suddenly their database starts refusing requests. The error says too many connections. The database itself is barely busy. So what went wrong?
+
+Here's the thing. Opening a connection to a database is surprisingly expensive. There's a network handshake, often an encryption handshake, authentication, and then the database sets up a whole process or thread just for you. In PostgreSQL, every connection is its own operating system process, using several megabytes of memory. Do that for every single web request, and you spend more time shaking hands than running queries.
+
+Connection pooling fixes this. Instead of opening a fresh connection each time, your application keeps a small set of connections open and ready. When a request needs the database, it borrows one from the pool, runs its query, and hands it back. The next request reuses that same connection with no setup cost. Think of a taxi rank. You don't build a new taxi for every passenger, you share a fleet.
+
+There are two common places a pool lives. One is inside your application, in the database driver or library. The other is a separate proxy that sits between many applications and the database. PgBouncer is the classic example for PostgreSQL. It can take thousands of client connections and funnel them into maybe twenty real ones. That matters a lot with serverless functions, where every invocation might otherwise open its own connection and flood the database.
+
+A real example. Say your database allows a hundred connections, and you run fifty app servers, each with a pool of ten. That's five hundred possible connections, and you've just exceeded the limit the moment traffic spikes. Pool math is multiplication, and people forget that.
+
+Now the trade-offs. First, sizing. Too small a pool and requests queue up waiting for a free connection. Too large and you overwhelm the database, which actually gets slower when too many queries run at once. Often a surprisingly small pool is fastest. Second, exhaustion. If code borrows a connection and forgets to return it, the pool slowly leaks dry and the whole app freezes. Third, session state. Some proxies hand your next query to a different connection, so things like temporary tables, session settings, or prepared statements may not behave the way you expect. Transaction pooling mode is efficient, but it comes with those caveats.
+
+So the takeaway: connections are a scarce resource, so share them, size the pool deliberately, always return what you borrow, and remember to multiply across every instance of your app.
+
+That's it for today. See you tomorrow, eventually.

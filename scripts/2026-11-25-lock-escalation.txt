@@ -1,0 +1,21 @@
+Hey, welcome to Eventually Consistent. This is day 44 of 77, and today we're talking about lock escalation.
+
+Let's start with a question. Imagine you run one update statement that touches a few thousand rows, and suddenly every other query on that table freezes. Nothing is broken. The database just made a decision on your behalf. That decision is called lock escalation.
+
+So what is it? A database protects data by taking locks. The finest grained lock is on a single row. But every lock costs memory and bookkeeping. If one transaction holds ten rows, that's cheap. If it holds a million, the lock manager is tracking a million little objects. Lock escalation is the database trading many small locks for one big lock, usually on the whole table, once a transaction crosses some threshold.
+
+Why does it exist? Memory. The lock manager has a finite budget. Without escalation, one big batch job could eat the memory that every other session needs. Escalation caps the damage by swapping thousands of row locks for a single table lock. Fewer objects to track, less overhead, and the system stays alive.
+
+Let's use a real example. In SQL Server, the default is that once a single statement acquires roughly five thousand locks on one table, the engine tries to escalate to a table lock. Picture a nightly job that deletes old orders. It starts with row locks, passes the threshold, and the engine grabs an exclusive lock on the entire orders table. Now the checkout service, which only wants to read one customer's order, is blocked until the delete finishes. To the checkout team it looks like an outage, and nobody changed any of their code.
+
+Other databases behave differently, and that's worth knowing. Postgres does not escalate row locks at all. It stores row lock information in the row itself, on disk, so there's no big lock table to overflow. Oracle works similarly. The price Postgres pays is different: more writes to the data pages, and some extra vacuum work. So this is a design choice, not a law of nature.
+
+Now the main trade-off. Escalation buys you memory safety and lower overhead, but it costs you concurrency. One big lock means fewer things can run in parallel. And it can make deadlocks more likely, because two sessions that each hold row locks and both try to escalate to the table can block each other.
+
+What can you do about it? First, batch your work. Delete or update in chunks of a few thousand rows, so you stay under the threshold and commit often. Second, make sure the right indexes exist, because a query that scans the whole table touches far more rows than it needs to, and trips escalation. Third, in some systems you can tune or disable escalation for a given table, but be careful, since then you're accepting the memory risk yourself. Fourth, consider row versioning or snapshot isolation, so readers don't need to wait on writers at all.
+
+If you get asked about this in an interview, here's a clean answer. Lock escalation converts many fine grained locks into one coarse lock to save memory, at the cost of reduced concurrency. You mitigate it with small batches, good indexes, and versioned reads.
+
+The big idea is that a lock is not free. Granularity is a dial between overhead and parallelism, and the database will turn that dial for you if you don't turn it first.
+
+That's it for today. See you tomorrow, eventually.

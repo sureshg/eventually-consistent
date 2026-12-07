@@ -1,0 +1,17 @@
+Hey, welcome to Eventually Consistent. This is day 48 of 77, and today we're talking about phantom reads.
+
+Let's start with a small story. Imagine you run a reporting job at a company. At the top of your transaction, you ask the database: how many orders over one hundred dollars came in today? It says forty. You do some work, then, a few seconds later, you run the exact same query again, and now it says forty-two. You didn't change anything. Nobody changed the rows you already read. But two new rows appeared, like ghosts. That's a phantom read.
+
+So what is it, precisely? A phantom read happens when a transaction runs a query that matches a set of rows, and then runs it again and gets a different set, because another transaction inserted or deleted rows that match the condition, and committed in between. It's different from a non-repeatable read, where an existing row you already saw changes its value. With a phantom, the rows you saw are unchanged. It's the set itself that shifts.
+
+Why does this exist? Because locking individual rows is easy, but you can't lock a row that doesn't exist yet. Under the repeatable read isolation level, many databases lock or snapshot the rows you touched. That protects those rows, but new rows that satisfy your where clause can still slip in. Preventing that needs either range locks, sometimes called predicate or gap locks, or a full snapshot of the data, or the strictest level, serializable.
+
+Here's a real example. A hospital scheduling system has a rule: at least one doctor must be on call at all times. Two doctors, Alice and Bob, both try to go off call at the same moment. Each transaction checks, how many doctors are on call? Each sees two, so each concludes it's safe to leave, and each updates their own row. Both commit, and now nobody is on call. The rule broke, even though neither transaction wrote to the same row. The same shape shows up with booking a meeting room: two people check that no booking overlaps the time slot, both see none, and both insert. Double booked. The conflicting rows are phantoms to each other.
+
+Different databases handle this differently. In MySQL with InnoDB, repeatable read uses next-key locks, which lock the gaps between index entries, so phantoms are largely prevented. In PostgreSQL, repeatable read uses snapshot isolation, so your repeated reads stay stable, but the write-skew problem from the hospital story can still happen. Only serializable in Postgres, which uses serializable snapshot isolation, catches it, and it does so by aborting one transaction with a serialization failure that you must retry.
+
+Now the main trade-off. Stronger protection costs concurrency. Gap locks make other writers wait, and can cause deadlocks. Serializable gives you correctness without you reasoning about it, but you pay in aborted transactions and retries. A cheaper alternative is to push the rule into the database: a unique constraint, an exclusion constraint for overlapping time ranges, or locking a parent row that all the competing transactions must touch first.
+
+If an interviewer asks you about this, a good answer is: a phantom read is when a repeated range query returns new or missing rows because of concurrent inserts or deletes. Repeatable read in the standard allows it, serializable prevents it, and in practice you prevent it with range locks, serializable isolation with retries, or constraints.
+
+That's it for today. See you tomorrow, eventually.

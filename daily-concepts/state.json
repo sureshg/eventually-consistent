@@ -78,7 +78,7 @@
     "Outbox pattern",
     "Tail latency amplification"
   ],
-  "next": 27,
+  "next": 56,
   "round": 1,
   "history": [
     {
@@ -242,6 +242,180 @@
       "concept": "Failover",
       "round": 1,
       "angle": "core explainer: detect/fence/promote/redirect from a failed primary to a standby; why (RTO vs waiting for humans); Patroni/Postgres + RDS Multi-AZ + Kubernetes lease example tying to yesterday's split-brain; trade-off of failover speed vs safety (flapping/split-brain) and sync vs async (RPO vs write latency), automatic vs manual"
+    },
+    {
+      "date": "2026-11-09",
+      "concept": "High availability (HA)",
+      "round": 1,
+      "angle": "interview Q&A: remove single points of failure via redundancy, health checks, automatic recovery; nines of uptime; RDS Multi-AZ example; trade-offs of cost, complexity, correlated failures"
+    },
+    {
+      "date": "2026-11-10",
+      "concept": "Horizontal scaling",
+      "round": 1,
+      "angle": "core explainer with failure story: add more machines vs bigger machine; stateless services behind load balancer; shared-nothing, sharding; example web tier autoscaling and sharded database; trade-off of complexity, state, coordination"
+    },
+    {
+      "date": "2026-11-11",
+      "concept": "Vertical scaling",
+      "round": 1,
+      "angle": "head-to-head with horizontal scaling: bigger machine vs more machines; simplicity, no code changes, hard ceiling, downtime on resize, single point of failure; RDS instance resize example; trade-offs of cost curve and limits"
+    },
+    {
+      "date": "2026-11-12",
+      "concept": "Load balancing",
+      "round": 1,
+      "angle": "core explainer with failure story: restaurant host analogy; round robin, least connections, health checks; layer 4 vs layer 7; AWS ALB example; trade-offs of load balancer as single point of failure, sticky sessions, added latency"
+    },
+    {
+      "date": "2026-11-13",
+      "concept": "Connection pooling",
+      "round": 1,
+      "angle": "core explainer with failure story: database connections are expensive; pool reuses them; PgBouncer example; trade-offs of pool sizing, exhaustion, session state"
+    },
+    {
+      "date": "2026-11-14",
+      "concept": "Caching",
+      "round": 1,
+      "angle": "core explainer: chef analogy; speed hierarchy; Redis/CDN product page example; trade-offs of staleness, invalidation, stampede, eviction"
+    },
+    {
+      "date": "2026-11-15",
+      "concept": "Materialized views",
+      "round": 1,
+      "angle": "interview-question framing; precomputed stored query results; Postgres revenue-by-category example; trade-offs of staleness, refresh cost, storage"
+    },
+    {
+      "date": "2026-11-16",
+      "concept": "Secondary indexes",
+      "round": 1,
+      "angle": "failure story: full table scan on email lookup; textbook-index analogy; Postgres and DynamoDB GSI examples; trade-offs of write amplification, storage, planner ignoring low-cardinality indexes"
+    },
+    {
+      "date": "2026-11-17",
+      "concept": "Composite index",
+      "round": 1,
+      "angle": "head-to-head: two single-column indexes vs one composite; leftmost prefix rule; covering index; write amplification trade-off"
+    },
+    {
+      "date": "2026-11-18",
+      "concept": "Covering index",
+      "round": 1,
+      "angle": "interview Q&A: index scan still slow; index only scan, INCLUDE columns, visibility map caveat; size and write-amplification trade-offs"
+    },
+    {
+      "date": "2026-11-19",
+      "concept": "Bloom filter",
+      "round": 1,
+      "angle": "hands-on walk-through: username signup check; bit array and hashes; false positives only; LSM per-file filters; sizing, no deletes"
+    },
+    {
+      "date": "2026-11-20",
+      "concept": "LSM tree",
+      "round": 1,
+      "angle": "plain explainer: append-only writes, memtable, SSTables, compaction; write/read/space amplification vs B tree"
+    },
+    {
+      "date": "2026-11-21",
+      "concept": "B-tree",
+      "round": 1,
+      "angle": "plain explainer with interview rule of thumb: wide pages, shallow tree, B plus leaves, splits; random I/O, write amplification, UUID keys vs LSM"
+    },
+    {
+      "date": "2026-11-22",
+      "concept": "Query planner",
+      "round": 1,
+      "angle": "plain explainer: logical plan, alternatives, cost estimates from statistics; explain analyze debugging"
+    },
+    {
+      "date": "2026-11-23",
+      "concept": "Cost-based optimizer",
+      "round": 1,
+      "angle": "interview Q&A: why did my query get slow overnight; statistics, estimates vs actuals, trade-offs"
+    },
+    {
+      "date": "2026-11-24",
+      "concept": "Deadlock",
+      "round": 1,
+      "angle": "story-led explainer: hallway analogy, four conditions, two-account example, lock ordering, detect-and-retry trade-offs"
+    },
+    {
+      "date": "2026-11-25",
+      "concept": "Lock escalation",
+      "round": 1,
+      "angle": "explainer with SQL Server vs Postgres example, interview-style answer, trade-offs"
+    },
+    {
+      "date": "2026-11-26",
+      "concept": "Optimistic locking",
+      "round": 1,
+      "angle": "interview Q&A: lost update, version column, ORM and inventory example, trade-offs vs pessimistic"
+    },
+    {
+      "date": "2026-11-27",
+      "concept": "Pessimistic locking",
+      "round": 1,
+      "angle": "explainer: select for update, ticketing example, skip locked, trade-offs vs optimistic, interview answer"
+    },
+    {
+      "date": "2026-11-28",
+      "concept": "Dirty read",
+      "round": 1,
+      "angle": "failure story: bank transfer rollback, read uncommitted vs read committed, MVCC, trade-offs, interview answer"
+    },
+    {
+      "date": "2026-11-29",
+      "concept": "Phantom read",
+      "round": 1,
+      "angle": "story: report count shifts, on-call doctors write skew, MySQL gap locks vs Postgres SSI, trade-offs, interview answer"
+    },
+    {
+      "date": "2026-11-30",
+      "concept": "Read skew",
+      "round": 1,
+      "angle": "story: two bank accounts inconsistent snapshot, read committed vs snapshot isolation, MVCC, trade-offs, interview answer"
+    },
+    {
+      "date": "2026-12-01",
+      "concept": "Write skew",
+      "round": 1,
+      "angle": "story: on-call doctors both go home, snapshot isolation, serializable/SELECT FOR UPDATE/materialize conflict, trade-offs, interview answer"
+    },
+    {
+      "date": "2026-12-02",
+      "concept": "Data skew",
+      "round": 1,
+      "angle": "story: nightly job stuck on one machine, hot keys, Spark shuffle, salting/broadcast/isolation, trade-offs, interview answer"
+    },
+    {
+      "date": "2026-12-03",
+      "concept": "Backpressure",
+      "round": 1,
+      "angle": "kitchen analogy: TCP window, bounded queues, shed load, retry storms, interview answer"
+    },
+    {
+      "date": "2026-12-04",
+      "concept": "Circuit breaker",
+      "round": 1,
+      "angle": "explainer: closed/open/half-open, cascading failure, Netflix Hystrix, fallbacks, tuning trade-offs, interview answer"
+    },
+    {
+      "date": "2026-12-05",
+      "concept": "Throttling",
+      "round": 1,
+      "angle": "story: coffee shop rope line, token bucket, 429, GitHub/AWS backoff, distributed counting trade-offs, interview answer"
+    },
+    {
+      "date": "2026-12-06",
+      "concept": "Rate limiting",
+      "round": 1,
+      "angle": "head-to-head vs throttling: fixed/sliding window, token bucket, GitHub API headers, shared counters trade-offs, interview answer"
+    },
+    {
+      "date": "2026-12-07",
+      "concept": "CDC (Change Data Capture)",
+      "round": 1,
+      "angle": "explainer: dual-write problem, WAL/binlog, Debezium, outbox pattern, trade-offs, interview answer"
     }
   ],
   "sources": [

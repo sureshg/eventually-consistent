@@ -1,0 +1,21 @@
+Hey, welcome to Eventually Consistent. This is day 31 of 77, and today we're talking about load balancing.
+
+Yesterday we compared scaling up with scaling out. Once you have more than one server, a new question shows up right away. When a request arrives, which server gets it? That's the job of a load balancer.
+
+Think of a busy restaurant with one host at the door. The host doesn't cook anything. They just look at the dining room and decide which waiter has room for the next table. Without the host, everyone crowds into the first section while the other waiters stand around. A load balancer is that host for your servers.
+
+Why does it exist? Because adding machines only helps if traffic actually reaches them. The balancer gives clients one stable address, spreads the work across many backends, and lets you add or remove servers without anyone noticing.
+
+How does it pick? The simplest strategy is round robin, where requests go to server one, then two, then three, and back around. It works well when requests cost about the same. If some requests are heavy, least connections is better, because it sends new work to whichever server is handling the fewest active requests right now. There's also hashing, where something like the client address decides the server, so the same client keeps landing in the same place.
+
+The other big idea is health checks. The balancer pings each backend every few seconds. If a server stops answering, it gets pulled out of rotation, and traffic flows to the healthy ones. That's how a server can crash at three in the morning and nobody gets paged.
+
+You'll hear about layer four and layer seven balancers. A layer four balancer only looks at network connections, so it's very fast but fairly blind. A layer seven balancer understands the actual web request, so it can route slash api to one group of servers and slash images to another, terminate encryption, and retry failures. A real example is the Application Load Balancer on Amazon Web Services, which does exactly that.
+
+Here's a short failure story. A team put three servers behind a balancer using round robin. One server had a slow disk, and its requests took ten times longer. Round robin kept sending it a third of the traffic, its queue grew, and users saw random timeouts. Switching to least connections fixed it, because the slow server naturally received less work.
+
+Now the trade-offs. The load balancer itself can become a single point of failure, so you run at least two, or use a managed one that does that for you. Sticky sessions, where a user always returns to the same server, are convenient for apps that keep state in memory, but they undo some of the even spreading and make losing a server painful. And every hop adds a little latency and a little cost.
+
+So the takeaway: a load balancer turns a pile of servers into one dependable service. Pick the algorithm based on how uneven your requests are, and always, always set up health checks.
+
+That's it for today. See you tomorrow, eventually.

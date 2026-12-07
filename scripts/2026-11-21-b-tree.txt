@@ -1,0 +1,19 @@
+Hey, welcome to Eventually Consistent. This is day 40 of 77, and today we're talking about the B-tree.
+
+Let's start with a question. Imagine you have a hundred million rows on disk, and you want to find one by its key. Scanning everything would take forever. A binary search on a sorted file would be better, but every step is a disk read, and disk reads are the expensive part. So how do databases find a row in three or four reads? The answer, almost every time, is a B-tree.
+
+A B-tree is a balanced tree where each node is not a tiny two-way fork, but a whole page, usually eight or sixteen kilobytes, holding hundreds of keys. Each key points to a child page that covers a range of values. Because each node fans out so widely, the tree stays very shallow. With a fan-out of about five hundred, three levels reach over a hundred million keys. The top levels are tiny and live in memory, so a lookup is often just one or two actual disk reads.
+
+Why does it exist? Disks, and even solid state drives, read and write in blocks. Older structures like binary trees waste that, because each node holds one key but you pay for a whole block. The B-tree was invented in the early nineteen seventies to match the shape of the data structure to the shape of the storage. Fill each block with as many keys as will fit, and you minimize the number of blocks you touch.
+
+Here is a real example. When you create a primary key in Postgres, or an index in MySQL's InnoDB, you are building a B-tree, or more precisely a B plus tree. In a B plus tree, only the leaf pages hold the actual entries, and the leaves are linked together in order. That makes range queries cheap. Ask for all orders between January first and January thirty first, and the database descends once to find the start, then just walks along the leaf pages.
+
+Inserts work like this. Find the right leaf page and put the key in. If the page is full, split it into two halves and push a separator key up to the parent. If the parent is full, it splits too, and in rare cases the split travels all the way to the root, making the tree one level taller. That's how it stays balanced: it grows from the top, not the bottom, so every leaf is always at the same depth.
+
+Now the trade-offs. First, writes are random. An insert may touch a page anywhere in the file, so you get random input and output rather than sequential. That's why log structured engines, like the LSM tree we covered yesterday, can win on heavy write loads. Second, there's write amplification. Changing one small row means rewriting an entire page, plus a write ahead log record to survive crashes. Third, page splits leave pages partly empty, so space use is typically around seventy percent. And random keys, like random UUIDs, scatter inserts across the whole tree and cause lots of splits, while sequential keys append to the right edge and stay tidy.
+
+On the plus side, reads are predictable and fast, range scans are excellent, and the structure has been battle tested for fifty years.
+
+A good rule of thumb for interviews: B-trees favor reads and range queries, LSM trees favor write throughput. If someone asks why a query on an unindexed column is slow, the answer is that without a B-tree, the database has to scan every page.
+
+That's it for today. See you tomorrow, eventually.

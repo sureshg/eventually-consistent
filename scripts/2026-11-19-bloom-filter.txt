@@ -1,0 +1,19 @@
+Hey, welcome to Eventually Consistent. This is day 38 of 77, and today we're talking about the Bloom filter.
+
+Let's start with a small hands-on walk-through. Imagine you run a service that stores billions of usernames, and every signup asks one question: is this name already taken? Hitting the database for every check is slow and expensive. What you want is a tiny structure in memory that can say, definitely not here, or maybe here.
+
+That's a Bloom filter. It's a long array of bits, all starting at zero, plus a handful of hash functions. To add a name, you run it through, say, three hash functions. Each one gives you a position in the array, and you flip those three bits to one. To check a name, you hash it the same way and look at those three positions. If any bit is zero, the name was never added. Guaranteed. If all three are one, the name is probably there, but it might not be, because other names could have flipped those same bits by coincidence.
+
+So a Bloom filter has false positives but never false negatives. That asymmetry is the whole trick. When it says no, you skip the expensive lookup entirely. When it says maybe, you go check the real store and pay the cost only then.
+
+Why does it exist? Because exact sets are big. Storing a billion usernames takes tens of gigabytes. A Bloom filter with about ten bits per item gives you roughly a one percent false positive rate, so a billion items fit in about a gigabyte. You trade a little certainty for a huge savings in memory.
+
+Real examples are everywhere. Databases like Cassandra, HBase, and RocksDB keep a Bloom filter per file on disk. Before reading a file to look for a key, they ask the filter. If it says no, they skip the disk read. Since most lookups for missing keys would otherwise touch many files, this saves enormous amounts of input and output. Chrome famously used one to check URLs against a list of malicious sites, and content networks use them to avoid caching one-hit wonders.
+
+Now the trade-offs. First, the false positive rate climbs as you fill the filter. You have to size it up front for the number of items you expect, and if you overshoot, accuracy degrades. Second, you can't delete. Clearing a bit might erase evidence of other items. A variant called a counting Bloom filter uses small counters instead of bits to support deletes, at the cost of more space. Third, you can't list what's inside or get the items back out. It only answers membership questions. And fourth, hashing costs a little cpu on every operation, though it's usually tiny compared with a disk or network call.
+
+A good rule of thumb for an interview: if someone asks how to avoid expensive lookups for keys that mostly don't exist, reach for a Bloom filter, and mention the one sided error, the sizing, and the no delete limitation.
+
+So remember it this way. A Bloom filter is a bouncer with a fuzzy memory. He'll never turn away someone who's on the list, but he'll occasionally wave in someone who isn't, and you have a second check inside for that.
+
+That's it for today. See you tomorrow, eventually.

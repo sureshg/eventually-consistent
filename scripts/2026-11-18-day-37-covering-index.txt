@@ -1,0 +1,21 @@
+Hey, welcome to Eventually Consistent. This is day 37 of 77, and today we're talking about the covering index.
+
+Let's start with a question you might get in an interview. A query is using an index, the plan says index scan, and it's still slow. Why? The answer is usually that the database found the rows in the index, and then had to hop over to the main table for every single match to fetch the other columns. A covering index fixes that.
+
+So what is it? A covering index is an index that contains every column a query needs, not just the ones you filter on. If the query only asks for columns that live inside the index, the database can answer from the index alone and never touch the table. Postgres calls this an index only scan. In SQL Server and Postgres you can add extra payload columns with an include clause, so they ride along in the index without being part of the sort order.
+
+Why does it exist? Because of random reads. An index lookup is cheap, but each trip to the table is a separate random read, often from a different page on disk. If your query matches ten thousand rows, that's ten thousand extra hops. Reading a compact, sorted index sequentially is far cheaper than chasing those pointers.
+
+Here's a real example. Say you run an orders table with millions of rows, and your dashboard runs: select customer id, created at, and total from orders where customer id equals something, ordered by created at. A plain index on customer id and created at finds the rows quickly, but then fetches total from the table for each one. Now create the index on customer id and created at, and include total. The same query becomes an index only scan, and in practice we often see it get several times faster, especially when the table is wide and the cache is cold.
+
+There's a catch in Postgres worth knowing. Index only scans depend on the visibility map, which tracks which pages are all visible to every transaction. If vacuum hasn't run recently, Postgres still has to check the table to be sure rows are visible, and you lose much of the benefit. So a covering index on a heavily updated table can disappoint you.
+
+Now the trade-offs, because there are always trade-offs. First, size. Every extra column you stuff into the index makes it bigger, which means more memory pressure and fewer index pages fitting in cache. Second, write cost. Every insert, and every update touching an included column, has to maintain the index too. That's write amplification, which we talked about earlier. Third, fragility. A covering index is tailored to one query shape. The moment someone adds a column to the select list, the index stops covering and you silently fall back to table lookups.
+
+So when should you reach for one? When you have a hot, read heavy query, with a predictable set of columns, on a table that isn't updated constantly. Check the query plan before and after, and look for index only scan. If you can't see it, you haven't covered anything.
+
+A good rule of thumb: index the columns you search and sort by, and include the few small columns you return. Don't include big text fields, and don't build one for every query. Measure first.
+
+To sum up, a covering index lets the database answer entirely from the index, skipping the expensive trips to the table, at the price of a bigger index and slower writes.
+
+That's it for today. See you tomorrow, eventually.

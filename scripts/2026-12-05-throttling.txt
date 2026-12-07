@@ -1,0 +1,17 @@
+Hey, welcome to Eventually Consistent. This is day 54 of 77, and today we're talking about throttling.
+
+Let's start with a story. Imagine a coffee shop with one barista. At eight in the morning, a hundred people walk in at once. If the barista tries to take every order simultaneously, drinks come out wrong, nobody is happy, and the machine breaks. A smart shop puts a rope line outside and lets people in at a steady pace. That rope line is throttling.
+
+So what is it? Throttling means deliberately limiting how fast requests are allowed to use a system. You decide a maximum rate, say one hundred requests per second per customer, and anything above that is slowed down, queued, or rejected. In HTTP, the rejection usually shows up as a status code four twenty nine, which means too many requests, often with a header telling the client how long to wait before trying again.
+
+Why does it exist? Three big reasons. First, protection. Servers have finite capacity, and one noisy client, a buggy loop, or a traffic spike can starve everyone else. Second, fairness. In a multi-tenant system you want each customer to get their share, not just whoever shouts loudest. Third, cost and abuse control. Free tiers, scraping, and password guessing all get tamed by a rate limit.
+
+How is it built? The classic tool is the token bucket. Picture a bucket that refills with tokens at a fixed rate, and holds some maximum number. Each request takes a token. If the bucket has tokens, the request goes through, and a burst is fine until the bucket empties. If it's empty, the request waits or gets rejected. A close cousin is the leaky bucket, which smooths traffic into a constant outflow. Simpler options are fixed windows, like one thousand requests per minute, and sliding windows, which avoid the awkward spike at the boundary where a client could send a full quota at the end of one minute and another at the start of the next.
+
+A real example: the GitHub API limits authenticated users to a few thousand requests per hour, and tells you your remaining quota in response headers. Cloud providers like Amazon Web Services throttle calls to their own control plane, and their software development kits automatically retry with exponential backoff and jitter, meaning random delays, so clients don't all retry at the same instant.
+
+Now the trade-offs. Throttling protects the system but hurts legitimate users when limits are too tight, so picking numbers takes real measurement. In a distributed system, counting is hard: if ten servers each track their own counts, a client can get ten times the limit, but a shared counter in something like Redis adds latency and a new thing that can fail. You also have to decide what happens when the limiter itself is down, fail open and risk overload, or fail closed and risk an outage. And throttling is not the same as backpressure or load shedding. Throttling enforces a policy per client, while load shedding drops work when the whole system is overloaded.
+
+If an interviewer asks you to design a rate limiter, start by asking what you limit by, user, API key, or IP address, then propose a token bucket, a shared store for counters, clear four twenty nine responses with retry hints, and talk about failure modes.
+
+That's it for today. See you tomorrow, eventually.

@@ -1,0 +1,17 @@
+Hey, welcome to Eventually Consistent. This is day 53 of 77, and today we're talking about the circuit breaker.
+
+Picture the electrical panel in your house. When something shorts out, the breaker trips and cuts power, so your wiring doesn't catch fire. A circuit breaker in software does the same thing, but for calls between services.
+
+So what is it? It's a small piece of code that wraps calls to a dependency, like a payment service or a database. It watches how those calls are going. While things are healthy, the breaker is closed, and requests flow through normally. If failures or timeouts pile up past a threshold, say half of the last twenty calls failed, the breaker opens. Now every call fails immediately, without even trying the dependency. After a cool down period, the breaker goes half open and lets a few trial requests through. If they succeed, it closes again. If they fail, it opens again and waits some more.
+
+Why does it exist? Because slow failures are far more dangerous than fast ones. Imagine your checkout service calls a recommendation service, and that service starts hanging. Every request to checkout now holds a thread while it waits for a timeout. Threads run out, checkout stops responding, and the services that call checkout start hanging too. One sick dependency takes down the whole system. That's called a cascading failure. On top of that, a struggling service that keeps getting hammered by retries can never recover. The breaker gives it room to breathe.
+
+A real example: Netflix built a library called Hystrix for exactly this, after outages where one slow backend dragged down the whole streaming experience. When the recommendations service was down, the breaker opened, and the app showed a generic list of popular titles instead. Users barely noticed. Today you see the same idea in resilience libraries like Resilience four j, Polly in dot net, and in service meshes like Envoy and Istio, which call it outlier detection.
+
+That example shows the key partner of a circuit breaker: the fallback. When the breaker is open, you need something sensible to return, like cached data, a default value, or a friendly degraded feature.
+
+Now the trade-offs. First, tuning is hard. Set the threshold too sensitive and the breaker trips on a blip, turning a tiny hiccup into an outage you caused yourself. Set it too loose and it trips too late to help. Second, with many instances, each one has its own breaker and its own view of the world, so they may open at different times, and the half open trial can still send a burst of traffic at a recovering service. Third, a fallback can hide real problems, because everything looks fine on the surface while a dependency is quietly dead. So you must alert on breaker state, not just on errors. And finally, a breaker is not a replacement for timeouts, retries with backoff, or bulkheads. It works alongside them.
+
+If you get this in an interview, here's a tidy answer. A circuit breaker stops calls to a failing dependency after a threshold of failures, fails fast, and probes periodically to see if it's recovered. It prevents cascading failures and gives the dependency time to heal, at the cost of tuning complexity and the need for good fallbacks.
+
+That's it for today. See you tomorrow, eventually.

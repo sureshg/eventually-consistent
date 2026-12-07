@@ -1,0 +1,21 @@
+Hey, welcome to Eventually Consistent. This is day 39 of 77, and today we're talking about the log structured merge tree, usually called an LSM tree.
+
+Let's start with the problem. Traditional databases keep data in a tree on disk, and every write has to find the right spot and modify a page in place. That means lots of random disk access. Random writes are slow, especially on spinning disks, and even on solid state drives they cause wear. So if your workload is write heavy, think metrics, event logs, or messaging, in place updates become the bottleneck.
+
+The LSM tree flips the idea. Instead of updating in place, it only ever appends. When a write arrives, the database first adds it to a write ahead log on disk, so nothing is lost in a crash. Then it puts the write into a sorted structure in memory, called the memtable. Writes are fast because the disk work is purely sequential.
+
+When the memtable fills up, the database flushes it to disk as an immutable sorted file, often called an SSTable, which stands for sorted string table. Over time you collect many of these files. Updates and deletes don't touch old files. A delete is just a new marker, called a tombstone, saying this key is gone.
+
+Reads are where it gets interesting. To find a key, you check the memtable first, then the newest files, then older ones, until you find it. That could mean looking in many files. To keep this cheap, each file has a bloom filter, which quickly says whether a key is definitely not in that file, plus an index so you can jump to the right block.
+
+Now, if files just piled up forever, reads would crawl and old garbage would eat your disk. So a background process called compaction merges files together, keeping only the newest version of each key and dropping tombstones once it is safe. Think of it like tidying a desk that you keep dumping paper onto.
+
+A real example: Cassandra, RocksDB, LevelDB, and HBase all use LSM trees. RocksDB sits underneath many systems, including storage engines for several distributed databases. Imagine a service ingesting a hundred thousand sensor readings per second. An LSM based store absorbs that comfortably, because it turns a storm of random writes into steady sequential ones.
+
+Now the trade-offs, which are the heart of this. The first is write amplification. A single piece of data may get rewritten many times as compaction moves it through levels. So you gain fast foreground writes but pay with background disk traffic. The second is read amplification, since a lookup may touch several files. Bloom filters help, but range scans still have to merge across files. The third is space amplification, because old versions linger until compaction cleans them. And compaction itself can cause latency spikes if it falls behind and the database has to slow down writers.
+
+Compare that with a B tree, which gives you predictable reads and in place updates, but slower random writes. A good rule of thumb: B trees favor read heavy workloads, LSM trees favor write heavy ones.
+
+If an interviewer asks, remember three words: append, sort, compact. Writes go to memory and a log, flush as sorted immutable files, and get merged in the background. You trade extra read and rewrite work for very fast writes.
+
+That's it for today. See you tomorrow, eventually.

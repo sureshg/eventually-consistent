@@ -98,6 +98,10 @@ curl -sI https://tech-bites-podcast.vercel.app/feed.xml   # 200 application/rss+
 
 Options: `--title`, `--day`, `--date` override the state-file defaults; `--explainer file.md` does a rough markdown-to-speech conversion instead of a hand-written script; `TB_ENGINE=piper` switches engines; `TB_BASE_URL` changes the URL written into the feed.
 
+**Publish guards.** The title and day default to the `history` entry in the state file whose `date` is the publish date (day = its 1-based position), not simply the latest entry. Before rendering, `publish_today.py` and `add_episode.py` abort (`PUBLISH ABORTED: ...`) if the state file has no entry for that date (it hasn't been advanced yet), if `--title`/`--day` or the script's opening line don't match the concept chosen for that date, if the concept repeats the previous episode, or if `episodes.json` already has a different episode for that date.
+
+**Stray-URL redirects.** `redirects.json` lists permanent (308) redirects for episode URLs that briefly went live under the previous day's title and were later removed. `add_episode.py` copies them into `site/vercel.json` on every publish.
+
 Deploying uses the Vercel REST API: `POST /v2/files` for each binary in `deploy/files.json` (header `x-vercel-digest: <sha>`), then `POST /v13/deployments` with `target: production`, `projectSettings.framework: null` and the full file list. Credentials come from your own Vercel login and never live in this repo.
 
 ## Episodes
